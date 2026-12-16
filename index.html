@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SQL 注入攻击与防御策略小组手册，查看五人分工、报告大纲、真实案例、实验要求和答辩安排。">
+<title>SQL 注入攻击与防御策略 · 小组手册</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c203b;--muted:#636980;--purple:#5b4bdc;--tint:#f3f2ff;--line:#e6e7f0;--teal:#007969}
+body{margin:0;color:var(--ink);background:white;font:15px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(1120px,89%);margin:auto}
+button,input,a{font:inherit;color:inherit}
+a{color:var(--purple);text-underline-offset:4px}
+button,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #7e75ff;outline-offset:3px}
+header{border-bottom:1px solid var(--line);background:#fff}
+header .wrap,nav,.brand,.button,.inline,.bar,.who,.meta,.meta span,footer .wrap{display:flex;align-items:center}
+header .wrap,footer .wrap,.bar{justify-content:space-between;gap:20px}
+header .wrap{height:76px}
+.brand{font-size:19px;font-weight:750;gap:10px;color:var(--ink);text-decoration:none;letter-spacing:.015em}
+nav{gap:clamp(21px,2.7vw,42px);height:100%}
+nav a{display:flex;height:100%;align-items:center;position:relative;font-weight:500;color:#545872;text-decoration:none}
+nav a[aria-current],nav a:hover,.inline:hover{color:var(--purple)}
+nav a[aria-current]{font-weight:700}
+nav a[aria-current]:after{content:"";height:3px;background:var(--purple);position:absolute;bottom:0;border-radius:5px 5px 0 0;width:100%}
+.button,.inline{justify-content:center;gap:8px;font-size:14px;font-weight:550}
+.button{background:var(--purple);color:white;padding:9px 18px;border-radius:9px}
+.button:hover{background:#4735c2}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{background:linear-gradient(105deg,#f6f7ff,#efeeff 64%,#e7e6ff);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(#aea8ee 0.9px,transparent 1px) 0 0/16px 16px;mask-image:linear-gradient(90deg,transparent 41%,#0006 80%)}
+.hero .wrap{position:relative;display:flex;align-items:center;min-height:262px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,3.45vw,48px);line-height:1.35;letter-spacing:-.035em;font-weight:800}
+.hero p{color:#565c79;font-size:17px;margin-top:12px}
+.meta{gap:22px;margin-top:28px;font-size:14px;font-weight:550;color:#44486a}
+.meta span{gap:8px}
+.meta i{width:1px;height:14px;background:#cccce4}
+.meta svg{color:var(--purple)}
+.art{position:absolute;width:45%;right:-1%;height:110%;top:-5%}
+section{padding:38px 0 64px;min-height:55vh}
+.bar{margin:0 0 20px}
+h2{font-size:25px;letter-spacing:-.025em;line-height:1.45}
+.bar h2{display:flex;align-items:center;gap:11px}
+.bar h2 svg{color:var(--purple);width:25px;height:25px}
+.inline{color:var(--purple);min-height:34px}
+.box{border:1px solid #e1e3ee;border-radius:16px;overflow:hidden}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+.grid{display:grid;grid-template-columns:19fr 32fr 34fr 12fr 20px;align-items:center;gap:14px;padding:0 27px;min-height:78px}
+.head{background:#f7f8fc;color:var(--muted);min-height:45px;font-size:13px;font-weight:550}
+details+details,.head+details{border-top:1px solid var(--line)}
+details[open]>summary,summary:hover{background:#f8f8ff}
+summary{transition:background .15s}
+summary>.icon{margin-left:auto;color:#757a96;transition:transform .2s}
+details[open]>summary>.icon{transform:rotate(180deg);color:var(--purple)}
+.who{gap:14px;font-weight:650;font-size:16px}
+.letter{display:inline-grid;place-items:center;border-radius:50%;width:40px;height:40px;flex:none;color:var(--c);background:var(--b);font:bold 19px/1 Arial,sans-serif}
+.A{--c:#5a42d3;--b:#ebe7ff}.B{--c:#2167bf;--b:#e1efff}.C{--c:#007c69;--b:#d9f6ed}.D{--c:#ac580c;--b:#ffedd8}.E{--c:#bd417e;--b:#fce2f0}
+.chapter{font-weight:550}
+.give{color:#565c74;font-size:14px}
+.page{font-size:14px;font-weight:550;color:#434968;font-variant-numeric:tabular-nums}
+.opened{padding:24px 28px 27px;display:grid;grid-template-columns:1fr 1fr;gap:14px 42px;background:#fcfcff}
+.opened p,.text,.hint,li,td{color:var(--muted)}
+.opened b,.text b{display:block;margin-bottom:4px;color:var(--ink)}
+.opened .inline{justify-self:start}
+details p,li{font-size:15px}
+.hint{margin:8px 0 24px}
+.note{margin:24px 0 0;padding:19px 24px;border-radius:12px;background:var(--tint);color:#49466e;line-height:1.9}
+.note b{color:#4f40b4;margin-right:12px}
+h3{font-size:19px;margin:32px 0 14px}
+.text{margin:10px 0 16px}
+.simple summary{display:flex;align-items:center;gap:16px;font-size:16px;font-weight:600;padding:18px 24px}
+.simple summary em{color:var(--purple);white-space:nowrap;font-size:14px;font-style:normal}
+.simple details p{padding:16px 24px 22px;color:#505673}
+.simple .letter{width:31px;height:31px;font-size:15px}
+ol,ul{padding-left:1.4em}
+li{margin:8px 0}
+table{width:100%;border-spacing:0;text-align:left;table-layout:fixed}
+th,td{padding:14px 22px;font-size:14px;vertical-align:top}
+td{border-top:1px solid var(--line)}
+th{background:#f7f8fc;font-weight:600}
+td:first-child{color:var(--ink);font-weight:550}
+pre{background:#252643;color:#e7ebff;padding:20px;border-radius:12px;white-space:pre-wrap;font-size:14px;word-break:break-word}
+input[type=date]{border:1px solid #d7d8e8;padding:6px 12px;border-radius:9px;color:var(--purple);background:white}
+.date{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.when{display:grid;grid-template-columns:145px 1fr;gap:24px;padding:20px 24px}
+.when+.when{border-top:1px solid var(--line)}
+.when strong{color:var(--purple)}
+.when time{display:block;color:var(--muted);font-size:14px}
+.when p{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .wrap{padding:18px 0}
+dialog{padding:26px;border:none;box-shadow:0 20px 90px #20165730;border-radius:18px;color:var(--ink);width:min(430px,92%)}
+dialog::backdrop{background:#15153660}
+dialog h2{font-size:21px}
+dialog .button{width:100%;margin-top:12px}
+dialog .inline{padding:0 6px;font-size:23px}
+dialog .second{background:#efedff;color:var(--purple)}
+dialog input{width:100%;border:1px solid #ccc;padding:8px;border-radius:8px}
+[hidden]{display:none!important}
+@media(max-width:960px){
+.wrap{width:93%}nav{gap:16px;font-size:14px}.art{width:39%;right:0}.grid{padding:0 16px;gap:12px;font-size:14px}.who{gap:8px;font-size:14px}.letter{width:33px;height:33px;font-size:16px}.meta{gap:13px}.hero p{font-size:15px}.brand{font-size:17px}.hero .wrap{min-height:225px}
+}
+@media(max-width:780px){
+.wrap{width:91%}header .wrap{flex-wrap:wrap;gap:0;height:auto;padding:13px 0 0}.brand{font-size:16px;gap:7px}.brand svg{width:30px;height:32px}.button{font-size:13px;padding:7px 13px}nav{order:3;justify-content:space-between;width:100%;height:48px;gap:2px;font-size:clamp(12px,3.4vw,15px)}
+.hero .wrap{min-height:205px}.art{width:34%;right:-3%}h1{font-size:clamp(25px,4.6vw,33px)}.hero p{font-size:14px;max-width:65%}.meta{gap:12px;font-size:13px;margin-top:21px}.meta span{gap:6px}.meta svg{width:16px}
+section{padding:25px 0 40px}h2{font-size:21px}.bar{gap:10px;flex-wrap:wrap;margin-bottom:14px}.bar h2{gap:8px}.bar h2 svg{width:22px}.inline{font-size:13px}
+.head{display:none}.head+details{border:0}.grid{grid-template-columns:auto 1fr auto 18px;gap:5px 9px;padding:17px 16px;min-height:0}.who{grid-column:1/3;font-size:16px;gap:11px}.letter{width:32px;height:32px}.page{grid-area:1/3;font-size:13px}.grid>.icon{grid-area:1/4}.chapter,.give{grid-column:1/-1;padding-left:43px}.give{font-size:13px}.opened{grid-template-columns:1fr;padding:18px}.note{padding:14px 17px;font-size:14px}
+th,td{padding:11px 9px;font-size:13px}.when{padding:16px;grid-template-columns:76px 1fr;gap:8px}.when time{font-size:12px}.simple summary,.simple details p{padding:16px;font-size:14px;gap:10px}.simple .icon{width:16px}.simple summary em{font-size:13px}.hint{font-size:14px}
+}
+@media(max-width:560px){
+.hero .wrap{min-height:0;padding:27px 0 23px}.hero p{margin-top:8px;font-size:13px;max-width:67%}.art{width:38%;right:-6%;top:6%;height:73%}h1{max-width:66%;font-size:clamp(23px,6.8vw,31px);line-height:1.2;text-wrap:balance}h1 span{display:block}.meta{gap:0;justify-content:space-between;font-size:12px;margin-top:18px}.intro{width:100%}.meta span{gap:5px}.art{width:45%}.bar h2{font-size:20px}footer .wrap{gap:6px;font-size:12px}.box{border-radius:12px}.date{width:100%}.note b{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header,footer,.art,.inline,dialog,.date{display:none!important}section{padding:15px 0;min-height:0}.wrap{width:100%}.box{overflow:visible}details,tr,.when{break-inside:avoid}.hero .wrap{min-height:0}.meta{margin:8px 0}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="m7 8 5-5 5 5M7 16l5 5 5-5"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h10l5 5v13H5zM14 3v6h6M9 13h7m-7 4h5"/></symbol>
+</svg>
+<header><div class="wrap">
+<a href="#team" class="brand"><svg width="35" height="38" viewBox="0 0 36 39" aria-hidden="true"><path fill="#6050E7" d="M18 1 34 7v12q0 12-16 19Q2 31 2 19V7Z"/><path d="M18 1 34 7v12q0 12-16 19Z" fill="#4b3dcd"/><g fill="none" stroke="white" stroke-width="2"><ellipse cx="18" cy="12" rx="8" ry="3.2"/><path d="M10 12v11a8 3.2 0 0 0 16 0V12m-16 5.5a8 3.2 0 0 0 16 0"/></g></svg>网络安全小组</a>
+<nav aria-label="手册导航"><a href="#team">小组分工</a><a href="#schedule">时间安排</a><a href="#report">报告大纲</a><a href="#cases">案例实验</a><a href="#qa">答辩准备</a></nav>
+<button class="button" id="shareBtn"><svg class="icon"><use href="#share"/></svg>分享网页</button>
+</div></header>
+<div class="hero"><div class="wrap">
+<div class="intro">
+<h1>SQL 注入<span>攻击与防御策略</span></h1>
+<p>从查询原理到真实案例，用本地实验验证防御效果。</p>
+<div class="meta"><span><svg class="icon"><use href="#users"/></svg>5 人小组</span><i></i><span><svg class="icon"><use href="#file"/></svg>6 章技术报告</span><i></i><span><svg class="icon"><use href="#clock"/></svg>10 分钟汇报</span></div>
+</div>
+<svg class="art" viewBox="0 0 500 290" aria-hidden="true">
+<defs>
+<linearGradient id="drum"><stop stop-color="#5442db"/><stop offset=".13" stop-color="#8675ff"/><stop offset=".34" stop-color="#7360f7"/><stop offset=".75" stop-color="#4a32c9"/><stop offset="1" stop-color="#2e229c"/></linearGradient>
+<linearGradient id="disc" x2=".9" y2=".65"><stop stop-color="#d5d0ff"/><stop offset="1" stop-color="#9489ff"/></linearGradient>
+<linearGradient id="glass" x2=".9" y2=".8"><stop stop-color="#fcfffe"/><stop offset="1" stop-color="#cacaff"/></linearGradient>
+<linearGradient id="shell" x2=".9" y2=".9"><stop stop-color="#55e5dc"/><stop offset=".55" stop-color="#20bdbb"/><stop offset="1" stop-color="#04828e"/></linearGradient>
+<filter id="blur" x="-60%" width="220%" y="-110%" height="320%"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="tier"><path d="M-86 0v39a86 29 0 0 0 172 0V0" fill="url(#drum)"/><ellipse rx="86" ry="30" fill="url(#disc)" stroke="#dedaff" stroke-width="2"/><circle cx="-64" cy="38" r="3.5" fill="#95fffc"/><circle cx="-51" cy="42" r="3.5" fill="#e4e1ff"/></g>
+<path id="shield" d="M0-62Q22-45 53-47V-1Q50 43 0 72Q-50 43-53-1V-47Q-22-45 0-62Z"/>
+</defs>
+<g fill="none" stroke="#b4afff" stroke-width="1.4" stroke-linecap="round">
+<path d="m12 208 75-36 118 60 92-46 118 58 73-36M62 230l59-30 80 40M309 129l99-50 47 24M327 95l77-39M63 95l45-22 59 30"/>
+<path d="M28 163 151 101 450 252M95 244 430 76" stroke-dasharray="3 6"/>
+<g fill="#9b91fb"><circle cx="12" cy="208" r="4"/><circle cx="455" cy="103" r="4"/><circle cx="404" cy="56" r="4"/><circle cx="62" cy="230" r="4"/><circle cx="488" cy="208" r="4"/></g></g>
+<ellipse cx="272" cy="225" rx="147" ry="30" fill="#604ac8" opacity=".22" filter="url(#blur)"/>
+<g transform="translate(253 69)"><use href="#tier" y="92"/><use href="#tier" y="46"/><use href="#tier"/><ellipse rx="70" ry="22" fill="none" stroke="#f3eeff" opacity=".55" stroke-width="2"/></g>
+<g transform="matrix(.94 .3 0 1 66 69)">
+<rect x="-5" y="5" width="123" height="98" rx="13" fill="#9088e9"/><rect width="123" height="98" rx="12" fill="url(#glass)" stroke="#fff" stroke-width="2"/>
+<g fill="#9185fa"><circle cx="15" cy="13" r="3"/><circle cx="25" cy="13" r="3"/><circle cx="35" cy="13" r="3"/></g><path d="M1 24h120" stroke="#bebafa"/>
+<path d="m44 45-17 15 17 15m34-30 17 15-17 15M67 40 54 80" stroke="#604edd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<g transform="translate(349 161) skewY(-12)"><use href="#shield" x="-10" y="-4" fill="#696cc3" stroke="#a3abeb" stroke-width="6" stroke-linejoin="round"/><use href="#shield" fill="url(#glass)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><use href="#shield" transform="scale(.85)" fill="url(#shell)" stroke="#078894" stroke-width="2"/><path d="M0-52v113Q-42 37-45-1v-39Q-20-39 0-52" fill="white" opacity=".13"/><path d="m-22 1 15 16 31-35" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+<path d="M137 40v20m-10-10h20m267 86v16m-8-8h16M202 230v14m-7-7h14" stroke="#8c7cff" stroke-width="3" stroke-linecap="round"/>
+</svg>
+</div></div>
+<main class="wrap">
+<section data-tab="team">
+<div class="bar"><h2><svg class="icon"><use href="#users"/></svg>五人分工</h2><button class="inline all"></button></div>
+<div class="box" id="teamList"><div class="grid head"><span>成员与职责</span><span>负责章节</span><span>核心交付物</span><span>汇报页码</span></div></div>
+<div class="note"><b>先完成两项交接</b>B 把本地演示和数据交给 E 做修复与测试。C、D 互审案例，D 写两案对照。汇报前 3 天，全员把章节稿交给 A。</div>
+</section>
+<section data-tab="schedule" hidden>
+<div class="bar"><h2>倒排时间表</h2><label class="date">汇报日期<input type="date" id="due" min="1900-01-01" max="9999-12-31"></label></div>
+<p class="hint">选择汇报日期，自动算出每个截止日。分享链接会保留所选日期。</p>
+<div class="box" id="timeline"></div>
+<h3>提交前核对</h3>
+<ul><li>A 汇总六章报告、参考文献、分工表和 10 页幻灯片，导出 PDF。</li><li>B、E 附上本地项目、依赖与启动说明、测试记录和截图。</li><li>全组检查离线录屏能否播放，按 A 到 E 的顺序各讲 2 分钟。</li></ul>
+</section>
+<section data-tab="report" hidden>
+<div class="bar"><h2>技术报告大纲</h2><button class="inline all"></button></div>
+<p class="hint">报告是评分主体，全文目标约 1.2 万字。前三章讲原理与现状，第四章解读证据，第五、六章展示实现与结论。</p>
+<div class="box simple" id="chapters"></div>
+<div class="note"><b>统稿约定</b>各章统一使用“参数化查询”。数字注明年份和出处，按正文引用顺序编号。先在正文中解释图表，再放图表。案例写清事实、推断与建议。</div>
+</section>
+<section data-tab="cases" hidden>
+<div class="bar"><h2>两起事件，两种防御重点</h2></div>
+<div class="box simple">
+<details open><summary><span class="letter C">C</span>2011 年 Sony Pictures 网站泄露</summary>
+<p>网站的 SQL 注入漏洞导致多套系统的账户资料暴露，其中包括明文密码。攻击者宣称约 100 万，Sony 回应约 3.75 万，<a href="https://haveibeenpwned.com/Breach/Sony">HIBP</a> 记录为数万账户。前两项分别见 Forbes（6 月 2 日）和《洛杉矶时报》（6 月 9 日）。三种说法的统计范围不同，引用时保留各自来源。<br><br><b>开发侧建议</b>　参数绑定保护查询结构，最小权限限制可读取的数据，带盐密码哈希降低密码泄露后的风险。讨论范围仅限 2011 年 6 月的网站事件。</p></details>
+<details open><summary><span class="letter D">D</span>2023 年 MOVEit Transfer 文件失窃</summary>
+<p>文件传输软件存在 SQL 注入漏洞，未经身份验证的攻击者可能访问数据库。<a href="https://cloud.google.com/blog/topics/threat-intelligence/zero-day-moveit-data-theft">Mandiant 调查</a>记录了 5 月 27 日的利用证据和数据窃取，厂商在 5 月 31 日公告漏洞。6 月 2 日发布了 <a href="https://cveawg.mitre.org/api/cve/CVE-2023-34362">CVE-2023-34362</a>。最早观察到的证据只能证明当时已有攻击。<br><br><b>运维侧建议</b>　盘点软件版本，按厂商指引升级并复核。回查公告前的文件访问和下载日志，记录哪些时段无法确认。</p></details>
+</div>
+<h3>本地实验用同一个搜索框</h3>
+<p class="text">B 和 E 在 Flask 与 SQLite 中按名称精确查询。把商品名拼进 SQL 文本时，合法名称里的单引号也可能影响解析。修复版用占位符固定查询结构，把完整商品名作为一个值传给驱动。</p>
+<pre><code>sql = "SELECT id, name, price FROM products WHERE name = ?"
+rows = conn.execute(sql, (keyword,)).fetchall()</code></pre>
+<p class="text">使用虚构商品 101 Notebook、102 O'Reilly Guide 和 103 Notebook Pro。第三件商品用来检查相似名称是否被误选。空值和长度校验由两版共用。</p>
+<div class="box"><table><thead><tr><th>测试输入</th><th>修复后的预期结果</th></tr></thead><tbody>
+<tr><td>Notebook</td><td>只返回 101</td></tr><tr><td>O'Reilly Guide</td><td>只返回 102，保留单引号</td></tr><tr><td>Pencil</td><td>无匹配，返回 0 条</td></tr><tr><td>空输入</td><td>提示填写名称</td></tr><tr><td>101 个字符</td><td>提示超出 100 字符的上限</td></tr>
+</tbody></table></div>
+<p class="note"><b>待 E 实测</b>记录两版返回的商品编号、数量或提示，附上截图和日期。另检查查询模板和参数绑定。参考 <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP 防御指南</a>。</p>
+</section>
+<section data-tab="qa" hidden>
+<div class="bar"><h2>答辩自测</h2><button class="inline all"></button></div>
+<p class="hint">字母代表主答人。先试着用一句话回答，再展开看要点。</p>
+<div class="box simple" id="questions"></div>
+<h3>10 分钟上台顺序</h3><div class="box" id="slides"></div>
+</section>
+</main>
+<footer><div class="wrap"><span>网络安全小组 · SQL 注入专题</span><button class="inline" onclick="window.print()">打印当前页</button></div></footer>
+<dialog id="sharing" aria-labelledby="shareTitle">
+<div class="bar"><h2 id="shareTitle">分享小组手册</h2><button class="inline" aria-label="关闭" onclick="this.closest('dialog').close()">×</button></div>
+<p class="text" id="shareText">链接会保留当前栏目和汇报日期。任何人都可以通过链接查看这份公开手册。</p>
+
+<button class="button" id="copy">复制当前页链接</button>
+<input readonly hidden id="urlbox" aria-label="当前页链接"><p id="copyStatus" role="status"></p>
+</dialog>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const icon=id=>'<svg aria-hidden="true" class="icon"><use href="#'+id+'"/></svg>'
+
+const people=[
+['组长统稿','第 1、3 章　技术概述与发展现状','摘要、统一模板、合并稿与参考文献','先发目录和模板。用合法商品名引出数据与语法的区别，再解释框架的保护范围。','提前 7 天发模板，提前 3 天收稿，前一天完成排版。','确保术语、图表编号和引用格式一致，彩排时负责计时。','为什么搜不到 O\'Reilly Guide？','输入在哪一步变成了指令？'],
+['攻击原理','第 2 章　攻击原理与技术分类','本地漏洞版、示例清单与演示录屏','和 E 定好三件商品及精确匹配规则。用本地演示说明字符串拼接的风险。','提前 5 天交给 E，提前 3 天交稿，提前 2 天补齐录屏。','本地项目能启动。每种类型配原理和现象说明，演示只使用虚构商品。','常见注入类型有哪些？','商品查询为什么会异常？'],
+['案例一','第 4.1 节　Sony Pictures','事件时间线、三种统计口径与出处','整理 2011 年网站事件，解释明文密码如何放大泄露影响。','提前 5 天交事实卡，提前 4 天和 D 互审，提前 3 天交稿。','逐条列出数字来源，区分同年的 PSN 停服与 2014 年的另一起事件。','Sony 网站泄露了什么？','为什么有三种数字？'],
+['案例二','第 4.2–4.3 节　MOVEit 与两案对照','时间线、运维处置清单与对照表','标出观察到利用、厂商公告和 CVE 发布的日期，比较两案的影响与责任。','提前 5 天交事实卡，提前 4 天互审，提前 3 天交稿，提前 2 天定稿对照表。','每个日期都能追溯到原始记录。说明日志无法覆盖的时期。','MOVEit 公告之前发生了什么？','升级后还要查什么？'],
+['防御验证','第 5、6 章　防御实现与总结','修复版、测试脚本与实测对照表','接收 B 的项目，固定 SQL 模板并独立传值。补充权限、日志与密码保护建议。','提前 4 天交修复版与测试脚本，提前 3 天交稿，提前 2 天回填实测。','五组输入均有两版结果。检查参数绑定，写明每项措施的适用范围。','同一搜索框，两种写法有何差别？','三层防御如何分工？']]
+const chapters=[
+['A','第 1 章　技术概述','从商品名里的单引号讲起。画出输入框、应用、数据库之间的流向，介绍 CWE-89 和 OWASP A03:2021。单次报错不足以证明数据泄露。'],
+['B','第 2 章　攻击原理与技术分类','解释查询结构为什么会受外部输入影响。按信息呈现方式和发生时机整理联合查询、报错、布尔盲注、时间盲注、堆叠查询与二次注入。配本地示意图，解释页面无回显时为何仍有风险。'],
+['A','第 3 章　发展现状','比较 OWASP 在 2017 和 2021 年的分类变化。讨论参数化接口、ORM、检测工具与 WAF 的能力边界，以及遗留代码和第三方组件的风险。每个统计注明年份和出处。'],
+['C、D','第 4 章　真实案例分析','C 写 4.1 Sony Pictures，D 写 4.2 MOVEit 和 4.3 对照表。按事件、成因、影响、解读和建议组织两案，互审后比较漏洞位置、暴露数据、责任方和公开证据。'],
+['E','第 5 章　防御策略与代码实现','画出代码、数据与运维三层防御图。解释两版查询区别，讨论排序字段、通配符与列表参数。提供五组实测、代码审查结果和每项措施的局限。'],
+['E','第 6 章　总结与展望','回到商品查询，说明合法输入为何可以原样保留。归纳两个案例的教训，说明本地实验范围，提出组件治理与代码审查的改进方向。']]
+const dates=[
+[7,'全员认领，A 发模板','B 和 E 确认商品、匹配规则、项目目录和五组用例。'],
+[5,'B 交本地演示，C 和 D 交事实卡','E 在自己的环境里运行 B 的项目。'],
+[4,'E 交修复版和测试脚本','五组用例可执行。C 和 D 交叉核对数字与日期。'],
+[3,'全员把章节稿交给 A','附图表、引用来源和个人两页幻灯片。'],
+[2,'E 回填实测，B 录屏，D 完成对照表','核对报告、截图和幻灯片中的商品编号。'],
+[1,'A 合并排版，全员彩排','控制在 10 分钟内，检查转场与离线录屏。'],
+[0,'按 A 到 E 顺序上台','每人 2 页、2 分钟，A 负责计时。']]
+const questions=[
+['A','单引号为什么可能改变查询？','直接拼接时，商品名里的引号可能被解析成 SQL 字符串的边界。参数绑定可以完整保留这个字符。'],
+['E','用了 ORM 还需要检查什么？','检查是否在原生查询中拼接了外部输入，以及查询接口是否正确绑定了值。'],
+['C','Sony 到底影响了多少账户？','攻击者称约 100 万，Sony 回应约 3.75 万，HIBP 记载数万。说明每种口径的来源和覆盖范围。'],
+['C','2014 年 Sony 事件也算吗？','本次分析限定在 2011 年 6 月 Sony Pictures 网站的 SQL 注入。2014 年的入侵是另一起事件。'],
+['D','公告当天升级就能确认文件安全吗？','升级可以修复已知漏洞。要判断早期文件是否外流，还需回查公告之前的访问记录。'],
+['D','为什么一个第三方组件可能影响多家机构？','不同机构可能部署相同的易受影响版本。每家机构的实际影响仍取决于部署方式、数据范围和处置时间。'],
+['E','参数化查询为什么有效？','程序将 SQL 模板和数据分别传给驱动，商品名中的单引号按值处理。'],
+['B','排序字段怎么处理？','列名属于查询结构。把用户选项映射到程序预先列出的合法列名，并限定排序方向。'],
+['E','有 WAF 还要改代码吗？','要。WAF 可以过滤部分异常请求，代码里仍需把查询结构与值分开。'],
+['A','为什么选这两起事件？','Sony 展示网站开发和账号保护风险，MOVEit 展示第三方软件治理与事件追溯的必要性。']]
+const badge=a=>'<span class="letter '+a+'">'+a+'</span>'
+function row(a,q,ans){return '<details><summary>'+(a.length>1?'<em>'+a+'</em>':badge(a))+q+icon('down')+'</summary><p>'+ans+'</p></details>'}
+people.forEach(([role,chapter,give,task,time,check,p1,p2],i)=>{
+ const a='ABCDE'[i],pages='P'+(2*i+1)+'–P'+(2*i+2)
+ $('#teamList').insertAdjacentHTML('beforeend','<details data-person="'+a+'"><summary class="grid"><span class="who">'+badge(a)+role+'</span><span class="chapter">'+chapter+'</span><span class="give">'+give+'</span><span class="page">'+pages+'</span>'+icon('down')+'</summary><div class="opened"><p><b>从这里开始</b>'+task+'</p><p><b>交付时间</b>'+time+'</p><p><b>交稿前检查</b>'+check+'</p><p><b>两分钟讲什么</b>'+p1+' '+p2+'</p><p><b>答辩主答</b>'+questions.filter(q=>q[0]===a).map(q=>q[1]).join(' ')+'</p><div style="display:flex;flex-wrap:wrap;gap:20px"><a class="inline" href="#qa">查看答辩要点</a><button class="inline personShare">分享个人分工</button></div></div></details>')
+ $('#slides').insertAdjacentHTML('beforeend','<div class="when"><strong>'+a+'　'+pages+'</strong><div>'+p1+' '+p2+'</div></div>')
+})
+$('#questions').innerHTML=questions.map(q=>row(...q)).join('')
+$('#chapters').innerHTML=chapters.map(q=>row(...q)).join('')
+const chosen=$('#due')
+function calendar(){
+ $('#timeline').innerHTML=dates.map(([n,title,detail])=>{
+ let stamp=''
+ if(chosen.value){let d=new Date(chosen.value+'T12:00:00');d.setDate(d.getDate()-n);stamp=d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',weekday:'short'})}
+ return '<div class="when"><div><strong>'+(n?'提前 '+n+' 天':'汇报当天')+'</strong><time>'+stamp+'</time></div><div><b>'+title+'</b><p>'+detail+'</p></div></div>'
+ }).join('')
+}
+chosen.oninput=()=>{if(chosen.validity.valid)calendar()}
+calendar()
+$$('.all').forEach(btn=>{
+ const items=[...btn.closest('section').querySelectorAll('details')]
+ const expanded=()=>items.every(el=>el.open)
+ function label(){btn.innerHTML=icon('expand')+(expanded()?'全部收起':'全部展开')}
+ btn.onclick=()=>{const next=!expanded();items.forEach(el=>el.open=next);label()}
+ items.forEach(el=>el.ontoggle=label);label()
+})
+function readRoute(hash){
+ const [path,search]=hash.slice(1).split('?')
+ const [key,person]=path.split('/')
+ const tab=['team','schedule','report','cases','qa'].includes(key)?key:'team'
+ const date=new URLSearchParams(search).get('due')
+ return {tab,person:tab==='team'&&/^[A-E]$/.test(person||'')?person:'',
+ date:/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date||'')?date:''}
+}
+function shareUrl(href,tab,person,date){
+ const url=new URL(href)
+ url.search=''
+ url.hash=tab+(person?'/'+person:'')+(date?'?due='+date:'')
+ return url.href
+}
+function navigate(){
+ const {tab,person,date}=readRoute(location.hash)
+ if(date){chosen.value=date;if(!chosen.validity.valid)chosen.value='';calendar()}
+ $$('nav a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})
+ $$('main section').forEach(s=>s.hidden=s.dataset.tab!==tab)
+ if(person){
+   const item=$('[data-person="'+person+'"]')
+   item.open=true
+   item.scrollIntoView({block:'center'})
+ }else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',navigate)
+navigate()
+const share=$('#sharing'),copy=$('#copy'),box=$('#urlbox'),message=$('#shareText')
+const live=/^https?:$/.test(location.protocol)&&!['localhost','localhost.','0.0.0.0','127.0.0.1','[::1]'].includes(location.hostname)
+function prepareShare(person=''){
+ const {tab}=readRoute(location.hash)
+ $('#shareTitle').textContent=person?'分享成员 '+person+' 的分工':'分享小组手册'
+ $('#copyStatus').textContent=''
+ box.hidden=copy.hidden=!live
+ if(live){
+   const date=chosen.validity.valid?chosen.value:''
+   box.value=shareUrl(location.href,tab,person,date)
+   message.textContent='打开链接可查看'+(person?'成员 '+person+' 的分工':'当前栏目')+(date?'，汇报日期为 '+date:'')+'。任何人都可以通过链接查看这份公开手册。'
+   copy.textContent=person?'复制个人分工链接':'复制当前页链接'
+ }else{
+   message.textContent='这是本地预览。请打开线上网站再复制链接。'
+ }
+ share.showModal()
+}
+$('#shareBtn').onclick=()=>prepareShare()
+$$('.personShare').forEach(btn=>btn.onclick=()=>prepareShare(btn.closest('details').dataset.person))
+box.onclick=()=>box.select()
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(box.value);$('#copyStatus').textContent='链接已复制'}
+ catch{box.focus();box.select();$('#copyStatus').textContent='已选中链接，请手动复制。'}
+}
+</script>
+</body></html>
