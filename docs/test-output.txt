@@ -1,0 +1,16 @@
+test_driver_receives_values_separately (__main__.CatalogTest.test_driver_receives_values_separately) ... ok
+test_five_pairs (__main__.CatalogTest.test_five_pairs) ... ok
+test_only_fixed_examples (__main__.CatalogTest.test_only_fixed_examples) ... ok
+test_validation_precedes_database (__main__.CatalogTest.test_validation_precedes_database) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.014s
+
+OK
+| 输入 | B 原版 | E 修复版 |
+|---|---|---|
+| Notebook | #101 | #101 |
+| O'Reilly Guide | 查询语法错误 | #102 |
+| Pencil | 无匹配 | 无匹配 |
+| （空） | 请填写名称 | 请填写名称 |
+| X × 101 | 名称超长 | 名称超长 |

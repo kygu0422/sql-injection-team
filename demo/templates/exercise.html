@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ role }} · 商品查询课堂实验</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f6f7fc;color:#20213d;font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    main{margin:5vh auto;width:min(92%,880px)}
+    header,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    header,footer{justify-content:space-between;color:#585c78;font-size:14px}
+    h1{font-size:clamp(25px,4vw,36px);margin:20px 0 18px}
+    a{color:#5345c6;text-underline-offset:4px}
+    nav a{padding:7px 14px;background:white;border:1px solid #e1e1f5;border-radius:10px;text-decoration:none}
+    nav a[aria-current]{background:#5947d6;color:#fff}
+    section{margin:25px 0;border:1px solid #dfdeee;border-radius:20px;background:#fff;padding:clamp(18px,4vw,35px)}
+    small{display:block;font-size:14px;color:#646680}
+    code{font-size:clamp(19px,4vw,30px);font-weight:600;overflow-wrap:anywhere}
+    h2{font-size:24px;margin:22px 0 8px;padding-top:18px;border-top:1px solid #e6e6ef;color:#087364}
+    .error{color:#b34918}
+    p{margin:8px 0}
+    .product{font-weight:700;color:#087364}
+    aside{margin:18px 0 0;color:#4d5071}
+    footer{gap:6px}
+    @media(max-width:540px){nav{gap:6px}nav a{font-size:14px;padding:6px 10px}main{margin-top:22px}}
+  </style>
+</head>
+<body>
+<main>
+  <header><strong>SQL 注入与防御　/　课堂实验 {{ role }}</strong>
+    <a href="http://127.0.0.1:{{ 5102 if role == 'B' else 5101 }}/?case={{ selected }}">用{{ '修复版' if role == 'B' else '原版' }}查看同一用例</a>
+  </header>
+  <h1>商品精确查询 · {{ '字符串拼接' if role == 'B' else '参数绑定' }}</h1>
+  <nav aria-label="选择样例">
+  {% for key, case in cases.items() %}
+    <a href="?case={{ key }}"{% if key == selected %} aria-current="page"{% endif %}>{{ case[0] }}</a>
+  {% endfor %}
+  </nav>
+  <section>
+    <small>传给查询页的名称</small>
+    <code>{{ 'X × 101' if selected == 'long' else keyword or '（空）' }}</code>
+    <h2{% if status == '查询语法错误' %} class="error"{% endif %}>{{ status }}</h2>
+    {% for id, name, price in rows %}
+    <p class="product" data-id="{{ id }}">#{{ id }}　{{ name }}　¥{{ '%.2f'|format(price) }}</p>
+    {% endfor %}
+    <aside>
+    {% if selected == 'quote' %}
+    {{ '名称中的单引号打断了原来的字符串，SQLite 无法解析查询。这里发生了语法错误，没有返回商品。' if role == 'B' else '商品名作为一个完整的值绑定到问号占位符。单引号原样保留，命中 102 号商品。' }}
+    {% elif selected == 'normal' %}精确匹配只应返回 101。检查是否误选了名称相近的 103。
+    {% elif selected == 'missing' %}查询已正常执行。商品库中没有这支铅笔。
+    {% else %}两版共用输入校验，名称长度应为 1 到 100 个字符。本次请求没有进入数据库。
+    {% endif %}
+    </aside>
+  </section>
+  <footer>{% for id, name, price in products %}<span>{{ id }}　{{ name }}</span>{% endfor %}</footer>
+</main>
+</body>
+</html>
