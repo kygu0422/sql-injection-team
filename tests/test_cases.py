@@ -1,72 +1,40 @@
-"""在仓库根目录运行 python -m tests.test_cases。"""
+"""E 的测试接口。运行 python -m tests.test_cases 检查待办。"""
 
-import re
 import unittest
-from html import unescape
-from unittest.mock import Mock
+from dataclasses import dataclass
+
+from flask import Flask
 
 from demo import app_safe, app_vuln
-from demo.web import evaluate
-
-# 用例预期独立于页面的提示文案和实验数据定义。
-EXPECTED = {
-    "normal": ("Notebook", ("匹配 1 件", [101]), ("匹配 1 件", [101])),
-    "quote": ("O'Reilly Guide", ("查询语法错误", []), ("匹配 1 件", [102])),
-    "missing": ("Pencil", ("无匹配", []), ("无匹配", [])),
-    "empty": ("（空）", ("请填写名称", []), ("请填写名称", [])),
-    "long": ("X × 101", ("名称超长", []), ("名称超长", [])),
-}
+from demo.seed import CASES
 
 
-def observe(app, key):
-    response = app.test_client().get("/", query_string={"case": key})
-    if response.status_code != 200:
-        raise AssertionError(f"{key} 请求失败，HTTP {response.status_code}")
-    page = unescape(response.get_data(as_text=True))
-    name = re.search(r"<code>(.*?)</code>", page).group(1)
-    status = re.search(r"<h2[^>]*>(.*?)</h2>", page).group(1)
-    ids = [int(value) for value in re.findall(r'data-id="(\d+)"', page)]
-    return name, (status, ids)
+@dataclass(frozen=True)
+class Observation:
+    """一次页面请求的真实结果。保留所有编号，便于发现多余的匹配。"""
+
+    status: str
+    ids: tuple[int, ...]
 
 
-def describe(outcome):
-    status, ids = outcome
-    return "、".join(f"#{n}" for n in ids) if ids else status
+def observe(app: Flask, key: str) -> Observation:
+    """key 是 CASES 的键，app 取 app_vuln.app 或 app_safe.app。"""
+    # TODO(E2) 从实际响应读取状态与编号。遇到未完成的页面时要明确报告。
+    raise NotImplementedError("E2")
 
 
 class CatalogTest(unittest.TestCase):
     def test_five_pairs(self):
-        print("| 输入 | B 原版 | E 修复版 |")
-        print("|---|---|---|")
-        for key, (name, before, after) in EXPECTED.items():
-            with self.subTest(case=key):
-                left = observe(app_vuln.app, key)
-                right = observe(app_safe.app, key)
-                print(f"| {left[0]} | {describe(left[1])} | {describe(right[1])} |")
-                self.assertEqual(left, (name, before))
-                self.assertEqual(right, (name, after))
+        # TODO(E3) 两个 app 各跑完 CASES，分别核对状态和完整编号列表。
+        self.skipTest("待完成 E3 · 五组对照")
 
-    def test_only_fixed_examples(self):
-        for module in (app_vuln, app_safe):
-            self.assertEqual(module.app.test_client().get("/?case=other").status_code, 400)
-        with self.assertRaises(ValueError):
-            app_vuln.search(None, "Other product")
+    def test_validation(self):
+        # TODO(E4) 自行选择靠近输入长度上限的边界值，检查是否进入查询。
+        self.skipTest("待完成 E4 · 边界验证")
 
-    def test_validation_precedes_database(self):
-        search = Mock(return_value=[])
-        for value in (" ", "", "X" * 101):
-            evaluate(value, search)
-        search.assert_not_called()
-        self.assertEqual(evaluate("X" * 100, search), ("无匹配", []))
-        search.assert_called_once()
-
-    def test_driver_receives_values_separately(self):
-        db = Mock()
-        for value in ("Notebook", "O'Reilly Guide"):
-            app_safe.search(db, value)
-            db.execute.assert_called_with(
-                "SELECT id, name, price FROM products WHERE name = ?", (value,)
-            )
+    def test_binding(self):
+        # TODO(E5) 检查 E 版对不同商品名的数据库调用方式。补充独立证据。
+        self.skipTest("待完成 E5 · 调用检查")
 
 
 if __name__ == "__main__":

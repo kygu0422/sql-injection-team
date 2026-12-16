@@ -31,7 +31,7 @@
   <header><strong>SQL 注入与防御　/　课堂实验 {{ role }}</strong>
     <a href="http://127.0.0.1:{{ 5102 if role == 'B' else 5101 }}/?case={{ selected }}">用{{ '修复版' if role == 'B' else '原版' }}查看同一用例</a>
   </header>
-  <h1>商品精确查询 · {{ '字符串拼接' if role == 'B' else '参数绑定' }}</h1>
+  <h1>商品精确查询 · {{ 'B 原版练习' if role == 'B' else 'E 修复练习' }}</h1>
   <nav aria-label="选择样例">
   {% for key, case in cases.items() %}
     <a href="?case={{ key }}"{% if key == selected %} aria-current="page"{% endif %}>{{ case[0] }}</a>
@@ -44,14 +44,12 @@
     {% for id, name, price in rows %}
     <p class="product" data-id="{{ id }}">#{{ id }}　{{ name }}　¥{{ '%.2f'|format(price) }}</p>
     {% endfor %}
+    {% if role == 'B' %}
     <aside>
-    {% if selected == 'quote' %}
-    {{ '名称中的单引号打断了原来的字符串，SQLite 无法解析查询。这里发生了语法错误，没有返回商品。' if role == 'B' else '商品名作为一个完整的值绑定到问号占位符。单引号原样保留，命中 102 号商品。' }}
-    {% elif selected == 'normal' %}精确匹配只应返回 101。检查是否误选了名称相近的 103。
-    {% elif selected == 'missing' %}查询已正常执行。商品库中没有这支铅笔。
-    {% else %}两版共用输入校验，名称长度应为 1 到 100 个字符。本次请求没有进入数据库。
-    {% endif %}
+      {# TODO(B3) 在这里设计过程面板。可用字段见 docs/B.md。 #}
+      B3 · 查询过程面板待完成
     </aside>
+    {% endif %}
   </section>
   <footer>{% for id, name, price in products %}<span>{{ id }}　{{ name }}</span>{% endfor %}</footer>
 </main>

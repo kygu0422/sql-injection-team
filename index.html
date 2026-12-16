@@ -190,22 +190,16 @@ th,td{padding:11px 9px;font-size:13px}.when{padding:16px;grid-template-columns:7
 <details open><summary><span class="letter D">D</span>2023 年 MOVEit Transfer 文件失窃</summary>
 <p>文件传输软件存在 SQL 注入漏洞，未经身份验证的攻击者可能访问数据库。<a href="https://cloud.google.com/blog/topics/threat-intelligence/zero-day-moveit-data-theft">Mandiant 调查</a>记录了 5 月 27 日的利用证据和数据窃取，厂商在 5 月 31 日公告漏洞。6 月 2 日发布了 <a href="https://cveawg.mitre.org/api/cve/CVE-2023-34362">CVE-2023-34362</a>。最早观察到的证据只能证明当时已有攻击。<br><br><b>运维侧建议</b>　盘点软件版本，按厂商指引升级并复核。回查公告前的文件访问和下载日志，记录哪些时段无法确认。</p></details>
 </div>
-<h3>同一本书，为什么修复后就能查到了？</h3>
-<p class="text">B 和 E 用同一套虚构商品和页面做了五组对照。唯一变化的是 102 号商品。原版把书名拼进 SQL，单引号打断了字符串。修复版用问号占位，书名单独传入，保留了原来的拼写。</p>
-<pre><code>sql = "SELECT id, name, price FROM products WHERE name = ?"
-rows = db.execute(sql, (keyword,)).fetchall()</code></pre>
+<h3>本地实验 · 由 B 和 E 共同完成</h3>
+<p class="text">两人共用三件虚构商品和五组输入。B 实现原版查询和过程面板，E 实现修复版查询、自动化测试与报告导出。先各自记录预测，再核对实际结果。</p>
 <div class="box"><table><thead><tr><th>测试输入</th><th>B 原版</th><th>E 修复版</th></tr></thead><tbody>
-<tr><td>Notebook</td><td>只返回 101</td><td>只返回 101</td></tr>
-<tr style="background:var(--tint)"><td>O'Reilly Guide</td><td>查询语法错误</td><td><strong style="color:var(--teal)">只返回 102</strong></td></tr>
-<tr><td>Pencil</td><td>无匹配</td><td>无匹配</td></tr>
-<tr><td>空输入</td><td>请填写名称</td><td>请填写名称</td></tr>
-<tr><td>101 个字符</td><td>名称超长</td><td>名称超长</td></tr></tbody></table></div>
-<p class="note"><b>本地实测 · 2026 年 12 月 16 日</b>原版的语法错误说明查询失败。实验仅使用三件虚构商品，无法据此推断真实事件的泄露范围。</p>
-<h3>实验与讲稿</h3>
-<p class="text"><a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/B.md">B 的第 2 章与讲稿</a>　<a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/E.md">E 的第 5、6 章与讲稿</a>　<a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/results.md">实测记录</a>　<a href="https://github.com/kygu0422/sql-injection-team#readme">运行说明</a></p>
-<div class="box simple"><details><summary>对照两版实验截图</summary>
-<img width="100%" loading="lazy" src="docs/images/B.png" alt="B 原版查询语法错误">
-<img width="100%" loading="lazy" src="docs/images/E.png" alt="E 修复后返回商品 102"></details></div>
+<tr><td>Notebook</td><td>待测</td><td>待测</td></tr>
+<tr><td>O'Reilly Guide</td><td>待测</td><td>待测</td></tr>
+<tr><td>Pencil</td><td>待测</td><td>待测</td></tr>
+<tr><td>空输入</td><td>待测</td><td>待测</td></tr>
+<tr><td>101 个字符</td><td>待测</td><td>待测</td></tr></tbody></table></div>
+<p class="note"><b>从哪里开始</b>打开自己的任务单，按编号找到代码中的 TODO。两人完成基础查询后，再录制演示并填写实验记录。</p>
+<p class="text"><a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/B.md">B 的任务单</a>　<a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/E.md">E 的任务单</a>　<a href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/results.md">记录模板</a>　<a href="https://github.com/kygu0422/sql-injection-team#readme">启动说明</a></p>
 </section>
 <section data-tab="qa" hidden>
 <div class="bar"><h2>答辩自测</h2><button class="inline all"></button></div>
@@ -228,10 +222,10 @@ const icon=id=>'<svg aria-hidden="true" class="icon"><use href="#'+id+'"/></svg>
 
 const people=[
 ['组长统稿','第 1、3 章　技术概述与发展现状','摘要、统一模板、合并稿与参考文献','先发目录和模板。用合法商品名引出数据与语法的区别，再解释框架的保护范围。','提前 7 天发模板，提前 3 天收稿，前一天完成排版。','确保术语、图表编号和引用格式一致，彩排时负责计时。','为什么搜不到 O\'Reilly Guide？','输入在哪一步变成了指令？'],
-['攻击原理','第 2 章　攻击原理与技术分类','本地漏洞版、示例清单与演示录屏','和 E 定好三件商品及精确匹配规则。用本地演示说明字符串拼接的风险。','提前 5 天交给 E，提前 3 天交稿，提前 2 天补齐录屏。','本地项目能启动。分类配原理说明，实验只用五组固定输入。','常见注入类型有哪些？','商品查询为什么会异常？'],
+['攻击原理','第 2 章　攻击原理与技术分类','原版查询、过程面板与录屏','和 E 定好三件商品及精确匹配规则。用本地演示说明字符串拼接的风险。','提前 5 天交给 E，提前 3 天交稿，提前 2 天补齐录屏。','本地项目能启动。分类配原理说明，实验只用五组固定输入。','常见注入类型有哪些？','商品查询为什么会异常？'],
 ['案例一','第 4.1 节　Sony Pictures','事件时间线、三种统计口径与出处','整理 2011 年网站事件，解释明文密码如何放大泄露影响。','提前 5 天交事实卡，提前 4 天和 D 互审，提前 3 天交稿。','逐条列出数字来源，区分同年的 PSN 停服与 2014 年的另一起事件。','Sony 网站泄露了什么？','为什么有三种数字？'],
 ['案例二','第 4.2–4.3 节　MOVEit 与两案对照','时间线、运维处置清单与对照表','标出观察到利用、厂商公告和 CVE 发布的日期，比较两案的影响与责任。','提前 5 天交事实卡，提前 4 天互审，提前 3 天交稿，提前 2 天定稿对照表。','每个日期都能追溯到原始记录。说明日志无法覆盖的时期。','MOVEit 公告之前发生了什么？','升级后还要查什么？'],
-['防御验证','第 5、6 章　防御实现与总结','修复版、测试脚本与实测对照表','接收 B 的项目，固定 SQL 模板并独立传值。补充权限、日志与密码保护建议。','提前 4 天交修复版与测试脚本，提前 3 天交稿，提前 2 天回填实测。','五组输入均有两版结果。检查参数绑定，写明每项措施的适用范围。','同一本书，两种写法有何差别？','三层防御如何分工？']]
+['防御验证','第 5、6 章　防御实现与总结','修复查询、测试脚本与结果导出','接收 B 的项目，固定 SQL 模板并独立传值。补充权限、日志与密码保护建议。','提前 4 天交修复版与测试脚本，提前 3 天交稿，提前 2 天回填实测。','五组输入均有两版结果。检查参数绑定，写明每项措施的适用范围。','同一本书，两种写法有何差别？','三层防御如何分工？']]
 const chapters=[
 ['A','第 1 章　技术概述','从商品名里的单引号讲起。画出输入框、应用、数据库之间的流向，介绍 CWE-89 和 OWASP A03:2021。单次报错不足以证明数据泄露。'],
 ['B','第 2 章　攻击原理与技术分类','解释查询结构为什么会受外部输入影响。按信息呈现方式和发生时机整理联合查询、报错、布尔盲注、时间盲注、堆叠查询与二次注入。配本地示意图，解释页面无回显时为何仍有风险。'],
@@ -258,7 +252,7 @@ const questions=[
 ['B','排序字段怎么处理？','列名属于查询结构。把用户选项映射到程序预先列出的合法列名，并限定排序方向。'],
 ['E','有 WAF 还要改代码吗？','要。WAF 可以过滤部分异常请求，代码里仍需把查询结构与值分开。'],
 ['A','为什么选这两起事件？','Sony 展示网站开发和账号保护风险，MOVEit 展示第三方软件治理与事件追溯的必要性。']]
-const guide=a=>['B','E'].includes(a)?'<a class="inline" href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/'+a+'.md">查看代码与讲稿</a>':''
+const guide=a=>['B','E'].includes(a)?'<a class="inline" href="https://github.com/kygu0422/sql-injection-team/blob/main/docs/'+a+'.md">查看接口与写作提示</a>':''
 const badge=a=>'<span class="letter '+a+'">'+a+'</span>'
 function row(a,q,ans){return '<details><summary>'+(a.length>1?'<em>'+a+'</em>':badge(a))+q+icon('down')+'</summary><p>'+ans+'</p></details>'}
 people.forEach(([role,chapter,give,task,time,check,p1,p2],i)=>{

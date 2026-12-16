@@ -28,7 +28,7 @@ def evaluate(keyword, search):
     return (f"匹配 {len(rows)} 件" if rows else "无匹配"), rows
 
 
-def create_app(role, search):
+def create_app(role, search, describe=None):
     app = Flask(__name__)
 
     @app.get("/")
@@ -37,10 +37,20 @@ def create_app(role, search):
         if key not in CASES:
             abort(400)
         _, keyword = CASES[key]
-        status, rows = evaluate(keyword, search)
+        try:
+            status, rows = evaluate(keyword, search)
+        except NotImplementedError as task:
+            status, rows = f"{task} 待实现", []
+
+        explanation = None
+        if describe is not None:
+            try:
+                explanation = describe(keyword)
+            except NotImplementedError as task:
+                explanation = f"{task} 待实现"
         return render_template(
             "exercise.html", role=role, cases=CASES, selected=key, keyword=keyword,
-            products=PRODUCTS, status=status, rows=rows,
+            products=PRODUCTS, status=status, rows=rows, explanation=explanation,
         )
 
     return app
