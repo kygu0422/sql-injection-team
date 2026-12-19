@@ -1,6 +1,6 @@
 # SQL 注入攻击与防御策略 · 五人小组练习仓库
 
-[小组网站](https://kygu0422.github.io/sql-injection-team/) · [B 的任务单](docs/B.md) · [E 的任务单](docs/E.md) · [实验记录模板](docs/results.md)
+[小组网站](https://kygu0422.github.io/sql-injection-team/) · [A 的报告与开场 PPT](docs/A/) · [B 的任务单](docs/B.md) · [E 的任务单](docs/E.md) · [实验记录模板](docs/results.md)
 
 **先跑通页面，再各自补全接口。** 两版共用同一批虚构商品、固定样例和页面。初次启动时，未实现的功能显示任务编号。请先写下自己的预测，运行后再填实测栏。
 
