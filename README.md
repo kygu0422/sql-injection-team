@@ -11,6 +11,8 @@
 
 A 统稿并负责第 1、3 章。C 和 D 分别负责 Sony Pictures 与 MOVEit 的案例分析。D 负责两案对照。全员提前 3 天交初稿。
 
+> B 部分（原版查询、查询过程说明、页面展示与实验记录）由 **黄圆博** 负责。
+
 ## 第一次运行
 
 在仓库根目录使用 Python 3.11 或更新版本。用 `python3 -m venv .venv` 创建环境，Windows 可使用 `py -m venv .venv`。
@@ -30,6 +32,46 @@ python -m unittest discover -s tests -v
 |---|---|
 | `python demo/app_vuln.py` | [B 原版](http://127.0.0.1:5101/) |
 | `python demo/app_safe.py` | [E 修复版](http://127.0.0.1:5102/) |
+
+## B 部分实现：原版查询与过程展示
+
+B 部分用于展示 SQL 注入的成因，代码故意保留字符串拼接，不应把这里改成参数化查询。修复版由 E 在 [`demo/app_safe.py`](demo/app_safe.py) 中实现。
+
+### 代码说明
+
+- [`demo/app_vuln.py`](demo/app_vuln.py)
+  - `search(db, keyword)`：从内存商品库读取并按名称精确查询，返回 `(id, name, price)` 列表。
+  - `_query_for(keyword)`：拼接原版 SQL；输入会直接进入 SQL 文本，供注入演示使用。
+  - `describe_query(keyword)`：给页面提供过程说明，区分为空输入、超长输入、含单引号输入和普通输入。
+- [`demo/templates/exercise.html`](demo/templates/exercise.html)
+  - B 版页面在同一屏展示输入、查询过程说明、实际状态和命中商品；无匹配和匹配成功会显示不同说明。
+- [`payloads.md`](payloads.md)：五组固定样例的预测、选择理由、录屏文件名、日期和图 2-1 图注。
+
+### 五组样例的实测结果
+
+| 样例 | 输入 | 状态 | 商品编号 |
+|---|---|---|---|
+| normal | Notebook | 匹配 1 件 | 101 |
+| quote | O'Reilly Guide | 查询语法错误 | — |
+| missing | Pencil | 无匹配 | — |
+| empty | 空字符串 | 请填写名称 | 未执行查询 |
+| long | 101 个 X | 名称超长 | 未执行查询 |
+
+预测与实测五组一致。`quote` 与 `missing` 都没有商品行，但前者查询失败，后者查询成功且结果为空，因此验证时需要同时核对状态、数量和商品编号。当前 B 版只演示查询语法异常与公共输入校验，不代表已经演示全部六类注入技术或证明数据泄露。
+
+实验材料：
+
+- [附录 A：样例预测单](payloads.md)
+- [附录 B：实验记录模板](docs/results.md)
+- 本部分的五组实测结果见上表；修复版对照待 E 完成后补入。
+
+B 部分页面检查：
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+公共页面测试通过；E 的 E3–E5 测试保持 skipped，待 E 完成后补齐。
 
 ## 接口约定
 
